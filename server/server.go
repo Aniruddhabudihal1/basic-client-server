@@ -18,16 +18,19 @@ func connect() {
 	for {
 		conn, err := listen.Accept()
 		if err != nil {
-			log.Fatal(err)
+			log.Print(err)
+			continue
 		}
-		fmt.Println("Connection established with client")
 		go communiate(conn)
-		conn.Close()
 	}
 }
 
 func communiate(c net.Conn) {
-	var x []byte
-	c.Read(x)
-	fmt.Println("Got from the client : ", string(x))
+	defer c.Close()
+	buf := make([]byte, 1024)
+	i, err := c.Read(buf)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("read : ", i, " no of bytes from the client")
 }
